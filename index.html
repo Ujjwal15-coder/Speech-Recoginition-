@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speech Attendance App</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-dark: #0d0d0d;
+  --bg-light: #f0f0f0;
+  --accent: #4caf50;
+  --glass-dark: rgba(255,255,255,0.08);
+  --glass-light: rgba(0,0,0,0.05);
+  --text-dark: #fff;
+  --text-light: #121212;
+}
+
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+  color: var(--text-dark);
+  overflow-x: hidden;
+  min-height: 100vh;
+  transition: background 0.5s, color 0.5s;
+}
+
+body.light-mode {
+  background: linear-gradient(135deg, #ffffff, #f0f0f0);
+  color: var(--text-light);
+}
+
+/* Animated background */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: radial-gradient(circle, rgba(76,175,80,0.15) 0%, transparent 70%),
+              radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 80%);
+  animation: floatBg 10s infinite alternate ease-in-out;
+  z-index: 0;
+}
+@keyframes floatBg {
+  from { transform: translateY(0px); }
+  to { transform: translateY(-50px); }
+}
+
+.container {
+  width: 90%;
+  max-width: 900px;
+  margin: auto;
+  padding: 30px;
+  border-radius: 25px;
+  backdrop-filter: blur(20px);
+  background: var(--glass-dark);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+  position: relative;
+  z-index: 1;
+  animation: fadeIn 1s ease-in-out;
+  transition: background 0.5s;
+}
+body.light-mode .container {
+  background: var(--glass-light);
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header h1 {
+  font-size: 2rem;
+  background: linear-gradient(90deg, #4caf50, #00e6e6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 2px;
+  animation: typing 3s steps(20) 1 normal both;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+@keyframes typing {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* Toggle button */
+.toggle-mode {
+  width: 45px;
+  height: 45px;
+  font-size: 1.4rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  transition: transform 0.4s, background 0.3s;
+}
+.toggle-mode:hover {
+  transform: rotate(20deg) scale(1.15);
+  background: #43a047;
+}
+
+/* Button */
+button {
+  padding: 15px 30px;
+  border-radius: 50px;
+  border: none;
+  background: linear-gradient(135deg, #4caf50, #00c9a7);
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.4s;
+  position: relative;
+  overflow: hidden;
+}
+button::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: rgba(255,255,255,0.2);
+  transition: 0.5s;
+}
+button:hover::after {
+  left: 100%;
+}
+button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 25px rgba(76,175,80,0.8);
+}
+
+/* Sections */
+.login-section, .role-section, .dashboard-section {
+  display: none;
+  animation: slideIn 1s ease forwards;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(50px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+input[type=email], input[type=password] {
+  width: 100%;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 15px;
+  border: none;
+  outline: none;
+  background: rgba(255,255,255,0.08);
+  color: var(--text-dark);
+  transition: 0.3s;
+}
+input:focus {
+  background: rgba(255,255,255,0.2);
+}
+body.light-mode input {
+  background: rgba(0,0,0,0.05);
+  color: var(--text-light);
+}
+
+/* Role Cards */
+.role-cards {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 20px;
+}
+.role-card {
+  width: 180px;
+  padding: 20px;
+  text-align: center;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.08);
+  transition: transform 0.5s, box-shadow 0.5s;
+}
+.role-card:hover {
+  transform: translateY(-10px) scale(1.05);
+  box-shadow: 0 0 20px #4caf50;
+}
+.role-card img {
+  width: 100px;
+  border-radius: 50%;
+  margin-bottom: 10px;
+}
+
+/* Dashboard */
+.stat-card {
+  flex: 1;
+  margin: 10px;
+  padding: 20px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.08);
+  transition: 0.3s;
+  text-align: center;
+  animation: pulse 3s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 10px rgba(76,175,80,0.2); }
+  50% { box-shadow: 0 0 25px rgba(76,175,80,0.6); }
+  100% { box-shadow: 0 0 10px rgba(76,175,80,0.2); }
+}
+
+.students-list li {
+  background: rgba(255,255,255,0.08);
+  margin: 10px 0;
+  padding: 12px 20px;
+  border-radius: 15px;
+  transition: 0.3s;
+}
+.students-list li.present {
+  background: var(--accent);
+  color: #fff;
+  transform: scale(1.05);
+  animation: pop 0.5s;
+}
+@keyframes pop {
+  0% { transform: scale(0.9); }
+  100% { transform: scale(1.05); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>⚡ Speech Recognition AI</h1>
+    <button class="toggle-mode" id="theme-toggle">🌙</button>
+  </header>
+
+  <!-- Login Section -->
+  <div class="login-section">
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <button id="login-btn">Login</button>
+  </div>
+
+  <!-- Role Selection Section -->
+  <div class="role-section">
+    <h2>Select Role</h2>
+    <div class="role-cards">
+      <div class="role-card" onclick="selectRole('coordinator')">
+        <img src="https://img.freepik.com/premium-photo/indian-male-teacher_981168-3018.jpg" alt="Coordinator">
+        <p>Class Coordinator</p>
+      </div>
+      <div class="role-card" onclick="selectRole('teacher')">
+        <img src="https://img.freepik.com/premium-photo/indian-male-teacher_981168-3018.jpg" alt="Teacher">
+        <p>Subject Teacher</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Section -->
+  <div class="dashboard-section">
+    <div class="dashboard-header" style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 id="dashboard-title"></h2>
+      <button onclick="logout()">Logout</button>
+    </div>
+
+    <div class="stats-cards" style="display:flex;">
+      <div class="stat-card"><h3>Total Students</h3><p id="total">3</p></div>
+      <div class="stat-card"><h3>Present</h3><p id="present">0</p></div>
+      <div class="stat-card"><h3>Absent</h3><p id="absent">3</p></div>
+    </div>
+
+    <div class="speech-card">
+      <button id="start-btn">🎤 Start Attendance</button>
+      <p id="speech-output">Speech input will appear here...</p>
+    </div>
+
+    <div class="students-list">
+      <h3>Students</h3>
+      <ul id="student-list">
+        <li><input type="checkbox" class="manual-attendance">Ujjwal</li>
+        <li><input type="checkbox" class="manual-attendance">Mihir</li>
+        <li><input type="checkbox" class="manual-attendance">Ankit</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const body = document.body;
+const themeToggle = document.getElementById('theme-toggle');
+
+// Theme toggle
+themeToggle.addEventListener('click', () => {
+  body.classList.toggle('light-mode');
+  if(body.classList.contains('light-mode')){
+    themeToggle.textContent = '🌞';
+  } else {
+    themeToggle.textContent = '🌙';
+  }
+});
+
+// Sections
+const loginSection = document.querySelector('.login-section');
+const roleSection = document.querySelector('.role-section');
+const dashboardSection = document.querySelector('.dashboard-section');
+loginSection.style.display = 'block';
+
+// Login
+document.getElementById('login-btn').addEventListener('click', ()=>{
+  loginSection.style.display='none';
+  roleSection.style.display='block';
+});
+
+// Role
+function selectRole(role){
+  roleSection.style.display='none';
+  dashboardSection.style.display='block';
+  document.getElementById('dashboard-title').textContent = role === 'coordinator' ? 'Coordinator Dashboard' : 'Teacher Dashboard';
+}
+
+// Logout
+function logout(){
+  dashboardSection.style.display='none';
+  loginSection.style.display='block';
+}
+
+// Attendance
+const startBtn = document.getElementById('start-btn');
+const speechOutput = document.getElementById('speech-output');
+const studentListItems = document.querySelectorAll('#student-list li');
+const manualCheckboxes = document.querySelectorAll('.manual-attendance');
+
+function updateCounts(){
+  let presentCount = 0;
+  studentListItems.forEach(li => {
+    if(li.classList.contains('present')) presentCount++;
+  });
+  document.getElementById('present').textContent = presentCount;
+  document.getElementById('absent').textContent = studentListItems.length - presentCount;
+}
+
+manualCheckboxes.forEach(checkbox => {
+  checkbox.addEventListener('change', (e)=>{
+    const li = e.target.parentElement;
+    if(e.target.checked){
+      li.classList.add('present');
+    } else {
+      li.classList.remove('present');
+    }
+    updateCounts();
+  });
+});
+
+startBtn.addEventListener('click', ()=>{
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    alert('Speech recognition not supported');
+    return;
+  }
+  const recognition = new SpeechRecognition();
+  recognition.lang = 'en-US';
+  recognition.start();
+
+  recognition.onresult = (e)=>{
+    const speech = e.results[0][0].transcript.toLowerCase();
+    speechOutput.textContent = `Heard: "${speech}"`;
+    studentListItems.forEach(li => {
+      const name = li.textContent.toLowerCase().trim();
+      if(speech.includes(name)){
+        li.classList.add('present');
+        li.querySelector('.manual-attendance').checked = true;
+      }
+    });
+    updateCounts();
+  };
+
+  recognition.onerror = (e)=>{
+    speechOutput.textContent = 'Error: ' + e.error;
+  };
+});
+</script>
+</body>
+</html>
